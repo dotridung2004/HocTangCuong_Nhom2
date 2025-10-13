@@ -1,6 +1,4 @@
-# file: algorithms/policy_iteration.py
 import numpy as np
-from typing import Dict
 
 ACTIONS = [0, 1, 2, 3]  # UP, DOWN, LEFT, RIGHT
 ACTION_TO_VEC = {
@@ -11,57 +9,51 @@ ACTION_TO_VEC = {
 }
 
 
-def policy_evaluation(env, policy: Dict, gamma=0.9, theta=1e-4, max_iters=10000):
-    """Đánh giá giá trị trạng thái V dưới policy hiện tại"""
-    states = [tuple(map(int, s)) for s in env.get_all_states()]  # đảm bảo tuple key
+def policy_iteration(env, gamma=0.9, theta=1e-4, max_iters=1000):
+    """
+    Triển khai thuật toán Policy Iteration đúng theo mã giả.
+    """
+
+    # 1. Initialization
+    states = [tuple(map(int, s)) for s in env.get_all_states()]
     V = {s: 0.0 for s in states}
-    it = 0
+    policy = {s: np.random.choice(ACTIONS) if not env.is_goal(*s) else None for s in states}
 
     while True:
-        delta = 0.0
-        for s in states:
-            if env.is_goal(*s):
-                continue
-            v = V[s]
-            a = policy[s]
-            dr, dc = ACTION_TO_VEC[a]
-            nr, nc = s[0] + dr, s[1] + dc
+        # ===========================
+        # 2. Policy Evaluation
+        # ===========================
+        while True:
+            delta = 0.0
+            for s in states:
+                if env.is_goal(*s):
+                    continue
 
-            if not env.in_bounds(nr, nc) or env.is_wall(nr, nc):
-                r = env.wall_reward
-                s_next = s
-            else:
-                s_next = (nr, nc)
-                r = env.goal_reward if env.is_goal(nr, nc) else env.step_reward
+                v = V[s]
+                a = policy[s]
+                dr, dc = ACTION_TO_VEC[a]
+                nr, nc = s[0] + dr, s[1] + dc
 
-            V[s] = r + gamma * V.get(s_next, 0.0)
-            delta = max(delta, abs(v - V[s]))
+                # Xác định trạng thái kế tiếp và phần thưởng
+                if not env.in_bounds(nr, nc) or env.is_wall(nr, nc):
+                    r = env.wall_reward
+                    s_next = s
+                else:
+                    s_next = (nr, nc)
+                    r = env.goal_reward if env.is_goal(nr, nc) else env.step_reward
 
-        it += 1
-        if delta < theta or it >= max_iters:
-            break
-    return V
+                V[s] = r + gamma * V.get(s_next, 0.0)
+                delta = max(delta, abs(v - V[s]))
 
+            # Điều kiện dừng: Δ < θ
+            if delta < theta:
+                break
 
-def policy_iteration(env, gamma=0.9, theta=1e-4, max_iters=100):
-    """Thuật toán Policy Iteration"""
-    states = [tuple(map(int, s)) for s in env.get_all_states()]  # convert all to tuple
-    policy = {}
-
-    # Khởi tạo policy ngẫu nhiên
-    for s in states:
-        if env.is_goal(*s):
-            policy[s] = None
-        else:
-            policy[s] = np.random.choice(ACTIONS)
-
-    it = 0
-    while True:
-        # Bước 1: Policy Evaluation
-        V = policy_evaluation(env, policy, gamma=gamma, theta=theta)
-
-        # Bước 2: Policy Improvement
+        # ===========================
+        # 3. Policy Improvement
+        # ===========================
         policy_stable = True
+
         for s in states:
             if env.is_goal(*s):
                 continue
@@ -87,11 +79,10 @@ def policy_iteration(env, gamma=0.9, theta=1e-4, max_iters=100):
                     best_a = a
 
             policy[s] = best_a
+
             if old_action != best_a:
                 policy_stable = False
 
-        it += 1
-        if policy_stable or it >= max_iters:
-            break
-
-    return V, policy
+        # Kiểm tra điều kiện dừng toàn bộ thuật toán
+        if policy_stable:
+            return V, policy
