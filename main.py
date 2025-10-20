@@ -103,22 +103,22 @@ def main(args):
     
     all_results = {}
     
-    print("\n▶ Đang chạy Value Iteration...")
-    _, pi_vi = value_iteration(env, **CONFIG['dp'])
-    all_results["Value Iteration"] = {"policy": pi_vi}
+    # print("\n▶ Đang chạy Value Iteration...")
+    # _, pi_vi = value_iteration(env, **CONFIG['dp'])
+    # all_results["Value Iteration"] = {"policy": pi_vi}
     print("\n▶ Đang chạy Policy Iteration...")
     _, pi_pi = policy_iteration(env, **CONFIG['dp'])
     all_results["Policy Iteration"] = {"policy": pi_pi}
 
-    print("\n▶ Đang chạy Q-learning...")
-    Q_ql, rewards_ql, _ = q_learning(env, **CONFIG['q_learning'])
-    policy_ql = convert_policy_keys(Q_ql)
-    all_results["Q-learning"] = {"policy": policy_ql, "rewards": rewards_ql}
+    # print("\n▶ Đang chạy Q-learning...")
+    # Q_ql, rewards_ql, _ = q_learning(env, **CONFIG['q_learning'])
+    # policy_ql = convert_policy_keys(Q_ql)
+    # all_results["Q-learning"] = {"policy": policy_ql, "rewards": rewards_ql}
     
-    print("\n▶ Đang chạy SARSA...")
-    Q_sarsa, rewards_sarsa, _ = sarsa(env, **CONFIG['sarsa'])
-    policy_sarsa = convert_policy_keys(Q_sarsa)
-    all_results["SARSA"] = {"policy": policy_sarsa, "rewards": rewards_sarsa}
+    # print("\n▶ Đang chạy SARSA...")
+    # Q_sarsa, rewards_sarsa, _ = sarsa(env, **CONFIG['sarsa'])
+    # policy_sarsa = convert_policy_keys(Q_sarsa)
+    # all_results["SARSA"] = {"policy": policy_sarsa, "rewards": rewards_sarsa}
 
     print("\n" + "="*50)
     print("🎨 ĐANG VẼ KẾT QUẢ CHO TỪNG THUẬT TOÁN 🎨")

@@ -10,9 +10,6 @@ ACTION_TO_VEC = {
 
 
 def policy_iteration(env, gamma=0.9, theta=1e-4, max_iters=1000):
-    """
-    Triển khai thuật toán Policy Iteration đúng theo mã giả.
-    """
 
     # 1. Initialization
     states = [tuple(map(int, s)) for s in env.get_all_states()]
